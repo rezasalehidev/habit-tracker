@@ -1,0 +1,52 @@
+import testing
+include "../stores/habits.salam"
+
+func test_seed_and_add_habit():
+    habits.ResetHabits()
+    habits.SeedHabits()
+    testing.AssertEqInt(habits.habits.Len(), 4)
+
+    ok := habits.AddHabit("Hydrate 2L", "Health", "8 glasses")
+    testing.AssertTrue(ok)
+    testing.AssertEqInt(habits.habits.Len(), 5)
+    testing.AssertEqStr(habits.habits[4].title, "Hydrate 2L")
+    testing.AssertEqInt(habits.habits[4].days_mask, 0)
+end
+
+func test_rejects_short_habit_title():
+    habits.ResetHabits()
+    ok := habits.AddHabit("x", "Code", "")
+    testing.AssertFalse(ok)
+    testing.AssertEqInt(habits.habits.Len(), 0)
+    testing.AssertContains(habits.form_error, "at least 2")
+end
+
+func test_toggle_day_and_streak_calculation():
+    habits.ResetHabits()
+    habits.AddHabit("Deep Work", "Code", "60 min")
+
+    testing.AssertTrue(habits.ToggleHabitDay(1, 6))
+    testing.AssertTrue(habits.ToggleHabitDay(1, 5))
+    testing.AssertTrue(habits.ToggleHabitDay(1, 4))
+    testing.AssertEqInt(habits.CalcStreak(habits.habits[0].days_mask, 6), 3)
+    testing.AssertEqInt(habits.CountWeeklyChecks(habits.habits[0].days_mask), 3)
+
+    // Toggling day 5 off breaks the streak back to 1 (day 6 only)
+    testing.AssertTrue(habits.ToggleHabitDay(1, 5))
+    testing.AssertEqInt(habits.CalcStreak(habits.habits[0].days_mask, 6), 1)
+end
+
+func test_completion_percentages_and_category_filter():
+    habits.ResetHabits()
+    habits.AddHabit("Habit 1", "Health", "")
+    habits.AddHabit("Habit 2", "Code", "")
+
+    habits.ToggleHabitDay(1, 6)
+    testing.AssertEqInt(habits.DayCompletionPercent(6), 50)
+    testing.AssertEqInt(habits.CountByCategory("Health"), 1)
+
+    habits.SetFilterCategory("Code")
+    testing.AssertEqInt(habits.VisibleHabitCount(), 1)
+    testing.AssertTrue(habits.DeleteHabit(2))
+    testing.AssertEqInt(habits.habits.Len(), 1)
+end

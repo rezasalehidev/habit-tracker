@@ -1,0 +1,270 @@
+import mem
+import str
+
+pub mut habits := Vector {} as Vector<Habit>
+pub mut next_id := 5
+pub mut selected_day := 6
+pub mut filter_category := "All"
+pub mut draft_title := ""
+pub mut draft_category := "Health"
+pub mut draft_goal := "15 min daily"
+pub mut form_error := ""
+pub mut seeded := false
+
+pub struct Habit:
+    pub id: int = 0
+    pub title: str = ""
+    pub category: str = "Health"
+    pub goal: str = ""
+    pub days_mask: int = 0
+end
+
+pub func SeedHabits():
+    if seeded or habits.Len() > 0:
+        seeded = true
+        ret
+    end
+    seeded = true
+    habits.Push(Habit {
+        id = 1
+        title = "Morning 20m Walk"
+        category = "Health"
+        goal = "2,500 steps"
+        days_mask = 127
+    })
+    habits.Push(Habit {
+        id = 2
+        title = "Practice Salam & Algorithms"
+        category = "Code"
+        goal = "45 min focus"
+        days_mask = 94
+    })
+    habits.Push(Habit {
+        id = 3
+        title = "Read Technical Docs"
+        category = "Learning"
+        goal = "15 pages"
+        days_mask = 45
+    })
+    habits.Push(Habit {
+        id = 4
+        title = "Evening Digital Detox"
+        category = "Mindfulness"
+        goal = "No screens after 10pm"
+        days_mask = 60
+    })
+    next_id = 5
+end
+
+pub func ResetHabits():
+    habits.Clear()
+    seeded = false
+    next_id = 1
+    selected_day = 6
+    filter_category = "All"
+    draft_title = ""
+    draft_category = "Health"
+    draft_goal = "15 min daily"
+    form_error = ""
+end
+
+pub func SetSelectedDay(day_idx: int):
+    if day_idx >= 0 and day_idx <= 6:
+        selected_day = day_idx
+    end
+end
+
+pub func SetFilterCategory(cat: str):
+    filter_category = cat
+end
+
+pub func SetDraftTitle(v: str):
+    draft_title = v
+    if str.Len(str.Trim(v)) > 0:
+        form_error = ""
+    end
+end
+
+pub func SetDraftCategory(cat: str):
+    draft_category = cat
+end
+
+pub func SetDraftGoal(v: str):
+    draft_goal = v
+end
+
+pub func DayLabel(day_idx: int): str:
+    if day_idx == 0: ret "Sat" end
+    if day_idx == 1: ret "Sun" end
+    if day_idx == 2: ret "Mon" end
+    if day_idx == 3: ret "Tue" end
+    if day_idx == 4: ret "Wed" end
+    if day_idx == 5: ret "Thu" end
+    ret "Fri"
+end
+
+pub func IsDayDone(mask: int, day_idx: int): bool:
+    if day_idx < 0 or day_idx > 6:
+        ret false
+    end
+    bit := 1 << day_idx
+    ret (mask & bit) != 0
+end
+
+pub func CalcStreak(mask: int, upto_day: int): int:
+    mut streak := 0
+    mut d := upto_day
+    until d >= 0:
+        if IsDayDone(mask, d):
+            streak++
+        else:
+            ret streak
+        end
+        d--
+    end
+    ret streak
+end
+
+pub func CountWeeklyChecks(mask: int): int:
+    mut total := 0
+    mut d := 0
+    until d < 7:
+        if IsDayDone(mask, d):
+            total++
+        end
+        d++
+    end
+    ret total
+end
+
+pub func AddHabit(raw_title: str, category: str, raw_goal: str): bool:
+    clean_title := str.Trim(raw_title)
+    if str.Len(clean_title) < 2:
+        mem.Free(clean_title as void*)
+        form_error = "Habit name must be at least 2 characters."
+        ret false
+    end
+    mut clean_goal := str.Trim(raw_goal)
+    if str.Len(clean_goal) == 0:
+        mem.Free(clean_goal as void*)
+        clean_goal = "Daily check-in"
+    end
+    habits.Push(Habit {
+        id = next_id
+        title = clean_title
+        category = category
+        goal = clean_goal
+        days_mask = 0
+    })
+    next_id++
+    draft_title = ""
+    form_error = ""
+    ret true
+end
+
+pub func AddDraftHabit():
+    AddHabit(draft_title, draft_category, draft_goal)
+end
+
+pub func ToggleHabitDay(id: int, day_idx: int): bool:
+    if day_idx < 0 or day_idx > 6:
+        ret false
+    end
+    bit := 1 << day_idx
+    mut i := 0
+    until i < habits.Len():
+        if habits[i].id == id:
+            mut h := habits[i]
+            h.days_mask ^= bit
+            habits.Set(i, h)
+            ret true
+        end
+        i++
+    end
+    ret false
+end
+
+pub func DeleteHabit(id: int): bool:
+    mut i := 0
+    until i < habits.Len():
+        if habits[i].id == id:
+            habits.RemoveAt(i)
+            ret true
+        end
+        i++
+    end
+    ret false
+end
+
+pub func MatchesCategory(h: Habit): bool:
+    if filter_category == "All":
+        ret true
+    end
+    ret h.category == filter_category
+end
+
+pub func VisibleHabitCount(): int:
+    mut c := 0
+    each _, h in habits:
+        if MatchesCategory(h):
+            c++
+        end
+    end
+    ret c
+end
+
+pub func DoneCountForDay(day_idx: int): int:
+    mut c := 0
+    each _, h in habits:
+        if IsDayDone(h.days_mask, day_idx):
+            c++
+        end
+    end
+    ret c
+end
+
+pub func DayCompletionPercent(day_idx: int): int:
+    total := habits.Len()
+    if total == 0:
+        ret 0
+    end
+    ret DoneCountForDay(day_idx) * 100 / total
+end
+
+pub func WeeklyConsistencyPercent(): int:
+    total_slots := habits.Len() * 7
+    if total_slots == 0:
+        ret 0
+    end
+    mut done_slots := 0
+    each _, h in habits:
+        done_slots += CountWeeklyChecks(h.days_mask)
+    end
+    ret done_slots * 100 / total_slots
+end
+
+pub func BestStreak(): int:
+    mut best := 0
+    each _, h in habits:
+        s := CalcStreak(h.days_mask, 6)
+        if s > best:
+            best = s
+        end
+    end
+    ret best
+end
+
+pub func CountByCategory(cat: str): int:
+    mut c := 0
+    each _, h in habits:
+        if h.category == cat:
+            c++
+        end
+    end
+    ret c
+end
+
+pub func ProgressLabel(): str:
+    SeedHabits()
+    ret DayLabel(selected_day) + ": " + DoneCountForDay(selected_day) + "/" + habits.Len() + " completed (" + DayCompletionPercent(selected_day) + "%)"
+end

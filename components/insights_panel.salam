@@ -1,0 +1,67 @@
+pub component InsightsPanel:
+    box:
+        gap = 20
+        box:
+            layout = "row"
+            wrap = true
+            gap = 16
+            card:
+                grow = 1
+                basis = 180
+                padding = 16, 0
+                card header:
+                    padding = 0, 16
+                    card description: content = "Active Habits" end
+                    card title:
+                        font size = 28
+                        content = "" + habits.Len()
+                    end
+                end
+            end
+            card:
+                grow = 1
+                basis = 180
+                padding = 16, 0
+                card header:
+                    padding = 0, 16
+                    card description: content = "Weekly Consistency" end
+                    card title:
+                        font size = 28
+                        content = WeeklyConsistencyPercent() + "%"
+                    end
+                end
+            end
+            card:
+                grow = 1
+                basis = 180
+                padding = 16, 0
+                card header:
+                    padding = 0, 16
+                    card description: content = "Best Active Streak" end
+                    card title:
+                        font size = 28
+                        content = BestStreak() + " days"
+                    end
+                end
+            end
+        end
+        card:
+            padding = 16, 0
+            gap = 10
+            card header:
+                padding = 0, 16
+                card title: content = "Habits by Category" end
+            end
+            card content:
+                padding = 0, 16
+                box:
+                    gap = 8
+                    paragraph: content = "Health: " + CountByCategory("Health") end
+                    paragraph: content = "Code: " + CountByCategory("Code") end
+                    paragraph: content = "Learning: " + CountByCategory("Learning") end
+                    paragraph: content = "Mindfulness: " + CountByCategory("Mindfulness") end
+                end
+            end
+        end
+    end
+end

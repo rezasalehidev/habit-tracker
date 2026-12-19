@@ -1,0 +1,27 @@
+pub component Insights:
+    title = "Habit Insights"
+    box:
+        gap = 20
+        box:
+            layout = "row"
+            align = "center"
+            justify = "between"
+            wrap = true
+            gap = 10
+            heading:
+                size = 1
+                font size = 24
+                content = "Weekly Habit Insights"
+            end
+            span:
+                font size = 13
+                content = ProgressLabel()
+            end
+        end
+        InsightsPanel: end
+        link:
+            to = "/"
+            content = "<- Back to Daily Tracker"
+        end
+    end
+end

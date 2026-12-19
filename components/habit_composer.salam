@@ -1,0 +1,86 @@
+pub component HabitComposer:
+    card:
+        padding = 14, 0
+        gap = 12
+        card header:
+            padding = 0, 16
+            card title: content = "Add New Habit" end
+        end
+        card content:
+            padding = 0, 16
+            box:
+                gap = 10
+                box:
+                    layout = "row"
+                    wrap = true
+                    gap = 10
+                    box:
+                        grow = 2
+                        basis = 200
+                        input:
+                            placeholder = "Habit title (e.g. Read 20 pages)..."
+                            value = draft_title
+                            input = (v: str): SetDraftTitle(v) end
+                        end
+                    end
+                    box:
+                        grow = 1
+                        basis = 140
+                        input:
+                            placeholder = "Daily target (e.g. 20 min)"
+                            value = draft_goal
+                            input = (v: str): SetDraftGoal(v) end
+                        end
+                    end
+                end
+                box:
+                    layout = "row"
+                    align = "center"
+                    justify = "between"
+                    wrap = true
+                    gap = 8
+                    box:
+                        layout = "row"
+                        wrap = true
+                        gap = 6
+                        button:
+                            size = "xs"
+                            variant = draft_category == "Health" ? "default" : "outline"
+                            click = (): SetDraftCategory("Health") end
+                            content = "Health"
+                        end
+                        button:
+                            size = "xs"
+                            variant = draft_category == "Code" ? "default" : "outline"
+                            click = (): SetDraftCategory("Code") end
+                            content = "Code"
+                        end
+                        button:
+                            size = "xs"
+                            variant = draft_category == "Learning" ? "default" : "outline"
+                            click = (): SetDraftCategory("Learning") end
+                            content = "Learning"
+                        end
+                        button:
+                            size = "xs"
+                            variant = draft_category == "Mindfulness" ? "default" : "outline"
+                            click = (): SetDraftCategory("Mindfulness") end
+                            content = "Mindfulness"
+                        end
+                    end
+                    button:
+                        click = (): AddDraftHabit() end
+                        content = "+ Create Habit"
+                    end
+                end
+                if form_error != "":
+                    alert:
+                        variant = "destructive"
+                        alert title: content = "Invalid Habit" end
+                        alert description: content = form_error end
+                    end
+                end
+            end
+        end
+    end
+end

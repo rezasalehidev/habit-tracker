@@ -1,0 +1,104 @@
+pub component HabitCard(
+    habit_id: int = 0,
+    habit_title: str = "",
+    habit_category: str = "",
+    habit_goal: str = "",
+    habit_mask: int = 0
+):
+    card:
+        grow = 1
+        basis = 300
+        padding = 14, 0
+        gap = 12
+        card header:
+            padding = 0, 16
+            card title:
+                font size = 16
+                content = habit_title
+            end
+            card action:
+                badge:
+                    variant = "secondary"
+                    content = habit_category
+                end
+            end
+            card description:
+                content = "Goal: " + habit_goal + "  |  Streak: " + CalcStreak(habit_mask, selected_day) + "d  |  Week: " + CountWeeklyChecks(habit_mask) + "/7"
+            end
+        end
+        card content:
+            padding = 0, 16
+            box:
+                gap = 8
+                progress:
+                    value = CountWeeklyChecks(habit_mask) * 100 / 7
+                    max = 100
+                end
+                box:
+                    layout = "row"
+                    wrap = true
+                    gap = 4
+                    button:
+                        size = "xs"
+                        variant = IsDayDone(habit_mask, 0) ? "default" : "outline"
+                        click = (): ToggleHabitDay(habit_id, 0) end
+                        content = "S"
+                    end
+                    button:
+                        size = "xs"
+                        variant = IsDayDone(habit_mask, 1) ? "default" : "outline"
+                        click = (): ToggleHabitDay(habit_id, 1) end
+                        content = "S"
+                    end
+                    button:
+                        size = "xs"
+                        variant = IsDayDone(habit_mask, 2) ? "default" : "outline"
+                        click = (): ToggleHabitDay(habit_id, 2) end
+                        content = "M"
+                    end
+                    button:
+                        size = "xs"
+                        variant = IsDayDone(habit_mask, 3) ? "default" : "outline"
+                        click = (): ToggleHabitDay(habit_id, 3) end
+                        content = "T"
+                    end
+                    button:
+                        size = "xs"
+                        variant = IsDayDone(habit_mask, 4) ? "default" : "outline"
+                        click = (): ToggleHabitDay(habit_id, 4) end
+                        content = "W"
+                    end
+                    button:
+                        size = "xs"
+                        variant = IsDayDone(habit_mask, 5) ? "default" : "outline"
+                        click = (): ToggleHabitDay(habit_id, 5) end
+                        content = "T"
+                    end
+                    button:
+                        size = "xs"
+                        variant = IsDayDone(habit_mask, 6) ? "default" : "outline"
+                        click = (): ToggleHabitDay(habit_id, 6) end
+                        content = "F"
+                    end
+                end
+            end
+        end
+        card footer:
+            padding = 0, 16
+            justify = "between"
+            gap = 8
+            button:
+                size = "sm"
+                variant = IsDayDone(habit_mask, selected_day) ? "secondary" : "default"
+                click = (): ToggleHabitDay(habit_id, selected_day) end
+                content = IsDayDone(habit_mask, selected_day) ? "Completed (" + DayLabel(selected_day) + ")" : "Mark " + DayLabel(selected_day) + " Done"
+            end
+            button:
+                size = "xs"
+                variant = "ghost"
+                click = (): DeleteHabit(habit_id) end
+                content = "Remove"
+            end
+        end
+    end
+end

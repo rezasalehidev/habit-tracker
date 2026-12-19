@@ -1,0 +1,43 @@
+pub component AppHeader:
+    header:
+        layout = "row"
+        align = "center"
+        justify = "between"
+        wrap = true
+        gap = 12
+        padding = 14, 20
+        border bottom = 1, "solid", "#e5e7eb"
+        box:
+            layout = "row"
+            align = "center"
+            gap = 14
+            link:
+                to = "/"
+                font weight = 700
+                font size = 18
+                decoration = "none"
+                content = "Salam Habits"
+            end
+            badge:
+                variant = "secondary"
+                content = "Best Streak: " + BestStreak() + "d"
+            end
+        end
+        box:
+            layout = "row"
+            align = "center"
+            gap = 12
+            link:
+                to = "/"
+                decoration = "none"
+                content = "Today"
+            end
+            link:
+                to = "/insights"
+                decoration = "none"
+                content = "Insights"
+            end
+            theme toggle: end
+        end
+    end
+end

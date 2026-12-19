@@ -1,0 +1,50 @@
+pub component Home:
+    title = "Salam Habit Tracker"
+    box:
+        gap = 20
+        box:
+            gap = 4
+            heading:
+                size = 1
+                font size = 24
+                content = "Daily Habit Tracker"
+            end
+            paragraph:
+                content = "Mobile-first check-ins, 7-day bitmask streaks & weekly consistency."
+            end
+        end
+
+        DaySwitcher: end
+        HabitComposer: end
+        CategoryFilter: end
+
+        if VisibleHabitCount() == 0:
+            empty:
+                padding = 24, 16
+                empty header:
+                    empty title: content = "No habits in this category" end
+                    empty description: content = "Create a new habit above or switch category filter." end
+                end
+            end
+        else:
+            box:
+                layout = "row"
+                wrap = true
+                align = "start"
+                gap = 16
+                each _, h in habits:
+                    if MatchesCategory(h):
+                        HabitCard:
+                            key = h.id
+                            habit_id = h.id
+                            habit_title = h.title
+                            habit_category = h.category
+                            habit_goal = h.goal
+                            habit_mask = h.days_mask
+                        end
+                    end
+                end
+            end
+        end
+    end
+end

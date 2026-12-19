@@ -1,0 +1,74 @@
+pub component DaySwitcher:
+    card:
+        padding = 14, 0
+        gap = 10
+        card header:
+            padding = 0, 16
+            card title: content = "Weekly Check-in Strip" end
+            card action:
+                badge:
+                    variant = "outline"
+                    content = DayCompletionPercent(selected_day) + "%"
+                end
+            end
+            card description: content = ProgressLabel() end
+        end
+        card content:
+            padding = 0, 16
+            box:
+                gap = 12
+                progress:
+                    value = DayCompletionPercent(selected_day)
+                    max = 100
+                end
+                box:
+                    layout = "row"
+                    wrap = true
+                    gap = 6
+                    button:
+                        size = "sm"
+                        variant = selected_day == 0 ? "default" : "outline"
+                        click = (): SetSelectedDay(0) end
+                        content = "Sat"
+                    end
+                    button:
+                        size = "sm"
+                        variant = selected_day == 1 ? "default" : "outline"
+                        click = (): SetSelectedDay(1) end
+                        content = "Sun"
+                    end
+                    button:
+                        size = "sm"
+                        variant = selected_day == 2 ? "default" : "outline"
+                        click = (): SetSelectedDay(2) end
+                        content = "Mon"
+                    end
+                    button:
+                        size = "sm"
+                        variant = selected_day == 3 ? "default" : "outline"
+                        click = (): SetSelectedDay(3) end
+                        content = "Tue"
+                    end
+                    button:
+                        size = "sm"
+                        variant = selected_day == 4 ? "default" : "outline"
+                        click = (): SetSelectedDay(4) end
+                        content = "Wed"
+                    end
+                    button:
+                        size = "sm"
+                        variant = selected_day == 5 ? "default" : "outline"
+                        click = (): SetSelectedDay(5) end
+                        content = "Thu"
+                    end
+                    button:
+                        size = "sm"
+                        variant = selected_day == 6 ? "default" : "outline"
+                        click = (): SetSelectedDay(6) end
+                        content = "Fri (Today)"
+                    end
+                end
+            end
+        end
+    end
+end

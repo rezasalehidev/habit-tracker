@@ -1,0 +1,37 @@
+pub component CategoryFilter:
+    box:
+        layout = "row"
+        wrap = true
+        gap = 6
+        button:
+            size = "sm"
+            variant = filter_category == "All" ? "default" : "outline"
+            click = (): SetFilterCategory("All") end
+            content = "All (" + habits.Len() + ")"
+        end
+        button:
+            size = "sm"
+            variant = filter_category == "Health" ? "default" : "outline"
+            click = (): SetFilterCategory("Health") end
+            content = "Health"
+        end
+        button:
+            size = "sm"
+            variant = filter_category == "Code" ? "default" : "outline"
+            click = (): SetFilterCategory("Code") end
+            content = "Code"
+        end
+        button:
+            size = "sm"
+            variant = filter_category == "Learning" ? "default" : "outline"
+            click = (): SetFilterCategory("Learning") end
+            content = "Learning"
+        end
+        button:
+            size = "sm"
+            variant = filter_category == "Mindfulness" ? "default" : "outline"
+            click = (): SetFilterCategory("Mindfulness") end
+            content = "Mindfulness"
+        end
+    end
+end
